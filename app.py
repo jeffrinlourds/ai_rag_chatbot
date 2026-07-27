@@ -1,7 +1,12 @@
 from fastapi import FastAPI
 from pydantic import BaseModel
+import platform
+import time
 
 from rag.qa_chain import get_chain
+
+# Record application start time
+START_TIME = time.time()
 
 app = FastAPI(title="AI RAG Chatbot Backend")
 
@@ -32,7 +37,18 @@ def chat(request: ChatRequest):
     }
 
 
-
+# Existing root endpoint (unchanged)
 @app.get("/")
-def health():
+def root():
     return {"status": "running"}
+
+
+# New dedicated health endpoint
+@app.get("/health")
+def health_check():
+    return {
+        "status": "healthy",
+        "service": "AI RAG Chatbot Backend",
+        "python_version": platform.python_version(),
+        "uptime_seconds": round(time.time() - START_TIME, 2)
+    }
